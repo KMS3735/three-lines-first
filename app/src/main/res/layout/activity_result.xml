@@ -76,9 +76,23 @@
                 android:layout_height="wrap_content"
                 android:orientation="vertical">
 
+                <!-- 요약하는 중에만 돈다. 멈춘 화면이 아니라는 표시 -->
+                <com.google.android.material.progressindicator.CircularProgressIndicator
+                    android:id="@+id/progress"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="center_horizontal"
+                    android:layout_marginTop="8dp"
+                    android:layout_marginBottom="16dp"
+                    android:indeterminate="true"
+                    app:indicatorColor="@color/accent"
+                    app:indicatorSize="48dp"
+                    app:trackThickness="5dp" />
+
                 <TextView
                     android:id="@+id/txtStatus"
                     style="@style/Body"
+                    android:gravity="center_horizontal"
                     android:text="@string/summarizing"
                     android:textColor="@color/ink"
                     android:textStyle="bold" />
@@ -140,7 +154,9 @@
                         android:paddingHorizontal="18dp"
                         android:showDividers="middle">
 
-                        <LinearLayout style="@style/SummaryRow">
+                        <LinearLayout
+                            android:id="@+id/row1"
+                            style="@style/SummaryRow">
 
                             <TextView
                                 style="@style/SummaryNumber"
@@ -161,7 +177,9 @@
                             </LinearLayout>
                         </LinearLayout>
 
-                        <LinearLayout style="@style/SummaryRow">
+                        <LinearLayout
+                            android:id="@+id/row2"
+                            style="@style/SummaryRow">
 
                             <TextView
                                 style="@style/SummaryNumber"
@@ -182,7 +200,9 @@
                             </LinearLayout>
                         </LinearLayout>
 
-                        <LinearLayout style="@style/SummaryRow">
+                        <LinearLayout
+                            android:id="@+id/row3"
+                            style="@style/SummaryRow">
 
                             <TextView
                                 style="@style/SummaryNumber"

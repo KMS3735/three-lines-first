@@ -26,6 +26,10 @@ import android.text.SpannableString;
 import android.text.Spanned;
 import android.text.style.ForegroundColorSpan;
 import android.text.style.RelativeSizeSpan;
+import android.transition.ChangeBounds;
+import android.transition.ChangeImageTransform;
+import android.transition.TransitionManager;
+import android.transition.TransitionSet;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.CheckBox;
@@ -86,6 +90,9 @@ public class ResultActivity extends BaseActivity {
     private MaterialButton btnRetry, btnPhoto, btnLeft, btnRight;
     private final MaterialButton[] tabs = new MaterialButton[3];
     private final View[] pages = new View[3];
+    /** 요약 세 줄. 1, 2, 3 순서로 나타난다 */
+    private final View[] rows = new View[3];
+    private View progress;
     private ImageView imgOriginal;
     private View statusGroup, todoHeader;
     private LinearLayout todoGroup, actionGrid;
@@ -165,6 +172,10 @@ public class ResultActivity extends BaseActivity {
         pages[0] = findViewById(R.id.page1);
         pages[1] = findViewById(R.id.page2);
         pages[2] = findViewById(R.id.page3);
+        rows[0] = findViewById(R.id.row1);
+        rows[1] = findViewById(R.id.row2);
+        rows[2] = findViewById(R.id.row3);
+        progress = findViewById(R.id.progress);
 
         for (int i = 0; i < tabs.length; i++) {
             int p = i;
@@ -300,6 +311,8 @@ public class ResultActivity extends BaseActivity {
     private void showStatus(int messageRes, boolean canRetry) {
         txtStatus.setText(messageRes);
         btnRetry.setVisibility(canRetry ? View.VISIBLE : View.GONE);
+        boolean working = messageRes == R.string.summarizing || messageRes == R.string.summarizing_easier;
+        progress.setVisibility(working ? View.VISIBLE : View.GONE);
         ready = false;
         showPage(page);
     }
@@ -312,6 +325,7 @@ public class ResultActivity extends BaseActivity {
     /** 고른 쪽만 보이고, 탭 색과 아래 버튼 두 개의 글자를 그 쪽에 맞게 바꾼다 */
     private void showPage(int p) {
         if (p != page && tts != null && tts.isSpeaking()) tts.stop();
+        int from = page;
         page = p;
         int accent = ContextCompat.getColor(this, R.color.accent);
         for (int i = 0; i < tabs.length; i++) {
@@ -336,6 +350,29 @@ public class ResultActivity extends BaseActivity {
             else setButton(btnRight, R.string.done_to_list, 0);
         }
         scroll.scrollTo(0, 0);
+
+        // 쪽을 넘기면 넘긴 방향에서 살짝 밀려 들어온다. 같은 쪽을 다시 그릴 때는 움직이지 않는다
+        if (p != from) {
+            View shown = p < 2 && !ready ? statusGroup : pages[p];
+            float dx = getResources().getDisplayMetrics().density * 24 * (p > from ? 1 : -1);
+            shown.setAlpha(0f);
+            shown.setTranslationX(dx);
+            shown.animate().alpha(1f).translationX(0f).setDuration(220).start();
+        }
+    }
+
+    /**
+     * 세 줄을 1, 2, 3 순서로 아래에서 살짝 올라오며 나타나게 한다.
+     * 휴대폰 설정에서 애니메이션을 끄면 Android가 시간을 0으로 바꿔 바로 보인다.
+     */
+    private void revealLines() {
+        float dy = getResources().getDisplayMetrics().density * 16;
+        for (int i = 0; i < rows.length; i++) {
+            rows[i].setAlpha(0f);
+            rows[i].setTranslationY(dy);
+            rows[i].animate().alpha(1f).translationY(0f)
+                    .setStartDelay(350L + i * 250L).setDuration(350).start(); // 화면이 열린 뒤에 1번부터
+        }
     }
 
     private static void setButton(MaterialButton button, int textRes, int iconRes) {
@@ -352,6 +389,7 @@ public class ResultActivity extends BaseActivity {
         txtLine1.setText(KeepWords.of(n.line1What));
         txtLine2.setText(KeepWords.of(n.line2Todo));
         txtLine3.setText(KeepWords.of(n.line3WhenWhere));
+        revealLines();
         String warning = n.warning == null ? "" : n.warning;
         txtWarning.setText(KeepWords.of(warning));
         txtWarning.setVisibility(warning.trim().isEmpty() ? View.GONE : View.VISIBLE);
@@ -574,6 +612,11 @@ public class ResultActivity extends BaseActivity {
     /** 사진은 처음에 일부만 잘라 보여 주고, 크게 보기를 누르면 전체를 펼친다 */
     private void togglePhotoSize() {
         boolean small = imgOriginal.getScaleType() == ImageView.ScaleType.CENTER_CROP;
+        // 사진 칸 크기와 잘린 모양이 툭 바뀌지 않고 스르륵 펼쳐지고 접힌다
+        TransitionManager.beginDelayedTransition((ViewGroup) pages[2], new TransitionSet()
+                .addTransition(new ChangeBounds())
+                .addTransition(new ChangeImageTransform())
+                .setDuration(250));
         ViewGroup.LayoutParams lp = imgOriginal.getLayoutParams();
         lp.height = small ? ViewGroup.LayoutParams.WRAP_CONTENT : getResources().getDimensionPixelSize(R.dimen.photo_small);
         imgOriginal.setLayoutParams(lp);
