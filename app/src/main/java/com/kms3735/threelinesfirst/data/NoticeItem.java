@@ -8,4 +8,8 @@ public class NoticeItem {
     public Notice notice;
     public int todoTotal;
     public int todoDone;
+
+    public boolean isDone() {
+        return Todo.allDone(todoTotal, todoDone);
+    }
 }

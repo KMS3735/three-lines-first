@@ -127,12 +127,22 @@ public class NoticeAdapter extends RecyclerView.Adapter<NoticeAdapter.NoticeHold
             holder.deadline.setTextColor(text);
         }
 
+        // 할 일을 다 한 안내문은 남은 날 대신 "할 일을 다 했어요"를 초록으로. 날짜 칸도 초록
+        if (item.isDone()) {
+            int green = ContextCompat.getColor(context, R.color.verified_text);
+            holder.dateTile.setBackgroundTintList(ColorStateList.valueOf(ContextCompat.getColor(context, R.color.verified_bg)));
+            holder.month.setTextColor(green);
+            holder.day.setTextColor(green);
+            holder.deadline.setText(R.string.list_done);
+            holder.deadline.setTextColor(green);
+        }
+
         // 원문과 다른 값이 있으면 그 경고를, 아니면 할 일 진행을 보여 준다
         if (n.mismatches != null && !n.mismatches.isEmpty()) {
             holder.info.setText(R.string.list_mismatch);
             holder.info.setTextColor(ContextCompat.getColor(context, R.color.warning_text));
             holder.info.setVisibility(View.VISIBLE);
-        } else if (item.todoTotal > 0) {
+        } else if (item.todoTotal > 0 && !item.isDone()) {
             holder.info.setText(context.getString(R.string.todo_progress, item.todoTotal, item.todoDone));
             holder.info.setTextColor(sub);
             holder.info.setVisibility(View.VISIBLE);

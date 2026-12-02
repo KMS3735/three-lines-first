@@ -148,7 +148,7 @@
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
-            <!-- 마감 임박 / 진행 중 / 마감 지남 개수 -->
+            <!-- 마감 임박 / 진행 중 / 마감 지남 / 다 했어요 개수 -->
             <LinearLayout
                 android:id="@+id/counts"
                 android:layout_width="match_parent"
@@ -179,6 +179,15 @@
 
                 <TextView
                     android:id="@+id/txtCountPassed"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:gravity="center"
+                    android:textColor="@color/sub"
+                    android:textSize="18sp" />
+
+                <TextView
+                    android:id="@+id/txtCountDone"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"

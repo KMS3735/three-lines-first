@@ -19,6 +19,8 @@ import androidx.core.content.ContextCompat;
 import com.kms3735.threelinesfirst.R;
 import com.kms3735.threelinesfirst.data.AppDatabase;
 import com.kms3735.threelinesfirst.data.Notice;
+import com.kms3735.threelinesfirst.data.NoticeDao;
+import com.kms3735.threelinesfirst.data.Todo;
 import com.kms3735.threelinesfirst.ui.ResultActivity;
 
 import java.time.LocalDate;
@@ -107,9 +109,13 @@ public class DeadlineAlarm extends BroadcastReceiver {
                 if (boot) {
                     for (Notice n : AppDatabase.get(app).noticeDao().getWithDeadline()) schedule(app, n);
                 } else {
-                    // 알림 글은 인텐트가 아니라 DB에서 읽는다. 지운 안내문이면 띄우지 않는다
-                    Notice n = AppDatabase.get(app).noticeDao().get(noticeId);
-                    if (n != null && n.isSummarized()) notify(app, n, daysLeft);
+                    // 알림 글은 인텐트가 아니라 DB에서 읽는다. 지운 안내문이나 할 일을 다 한 안내문이면 띄우지 않는다
+                    // (예약은 그대로 둬서, 체크를 다시 풀면 알림도 다시 살아난다)
+                    NoticeDao dao = AppDatabase.get(app).noticeDao();
+                    Notice n = dao.get(noticeId);
+                    if (n != null && n.isSummarized() && !Todo.allDone(dao.getTodos(noticeId))) {
+                        notify(app, n, daysLeft);
+                    }
                 }
             } finally {
                 result.finish();

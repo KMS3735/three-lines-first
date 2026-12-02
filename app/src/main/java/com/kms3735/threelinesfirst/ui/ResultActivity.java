@@ -401,8 +401,13 @@ public class ResultActivity extends BaseActivity {
             box.setText(KeepWords.of(todo.content));
             box.setChecked(todo.done);
             box.setOnCheckedChangeListener((b, checked) -> {
+                boolean wasDone = Todo.allDone(todos);
                 todo.done = checked;
                 updateTodoCount(todos);
+                showAlarmInfo(todos);
+                if (!wasDone && Todo.allDone(todos)) {
+                    Toast.makeText(this, R.string.todo_all_done, Toast.LENGTH_LONG).show();
+                }
                 new Thread(() -> dao.updateTodo(todo)).start();
             });
             todoGroup.addView(box);
@@ -424,9 +429,14 @@ public class ResultActivity extends BaseActivity {
                         .putExtra(MapActivity.EXTRA_PLACE, n.place)
                         .putExtra(MapActivity.EXTRA_PHONE, hasPhone ? n.phone : "")));
 
-        // 마감일 알림 안내. 알림을 꺼 두었거나 이미 지난 날이면 숨긴다
-        List<LocalDate> days = DeadlineAlarm.upcomingDays(n);
-        boolean alarmOn = !days.isEmpty() && NotificationManagerCompat.from(this).areNotificationsEnabled();
+        showAlarmInfo(todos);
+    }
+
+    /** 마감일 알림 안내. 알림을 꺼 두었거나, 이미 지난 날이거나, 할 일을 다 했으면 숨긴다 */
+    private void showAlarmInfo(List<Todo> todos) {
+        List<LocalDate> days = DeadlineAlarm.upcomingDays(notice);
+        boolean alarmOn = !days.isEmpty() && !Todo.allDone(todos)
+                && NotificationManagerCompat.from(this).areNotificationsEnabled();
         txtAlarm.setVisibility(alarmOn ? View.VISIBLE : View.GONE);
         if (days.size() == 1) txtAlarm.setText(getString(R.string.alarm_info_one, monthDay(days.get(0))));
         else if (days.size() >= 2) txtAlarm.setText(getString(R.string.alarm_info_two, monthDay(days.get(0)), monthDay(days.get(1))));

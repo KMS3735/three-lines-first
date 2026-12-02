@@ -121,8 +121,9 @@ public class MainActivity extends BaseActivity {
         }).start();
     }
 
-    /** 0: 마감이 남음, 1: 마감일 없음·요약 전, 2: 마감 지남 */
+    /** 0: 마감이 남음, 1: 마감일 없음·요약 전, 2: 마감 지남, 3: 할 일을 다 함 (맨 아래) */
     private static int group(NoticeItem item) {
+        if (item.isDone()) return 3;
         Long left = NoticeAdapter.daysLeft(item.notice);
         if (left == null) return 1;
         return left >= 0 ? 0 : 2;
@@ -135,10 +136,11 @@ public class MainActivity extends BaseActivity {
             return left == null ? 0 : Math.abs(left);
         }));
 
-        int urgent = 0, active = 0, passed = 0;
+        int urgent = 0, active = 0, passed = 0, done = 0;
         for (NoticeItem i : items) {
             Long left = NoticeAdapter.daysLeft(i.notice);
-            if (left == null || left > NoticeAdapter.URGENT_DAYS) active++;
+            if (i.isDone()) done++;
+            else if (left == null || left > NoticeAdapter.URGENT_DAYS) active++;
             else if (left >= 0) urgent++;
             else passed++;
         }
@@ -151,6 +153,7 @@ public class MainActivity extends BaseActivity {
         setCount(R.id.txtCountUrgent, urgent, R.string.count_urgent, R.color.warning_text);
         setCount(R.id.txtCountActive, active, R.string.count_active, R.color.ink);
         setCount(R.id.txtCountPassed, passed, R.string.count_passed, R.color.sub);
+        setCount(R.id.txtCountDone, done, R.string.count_done, R.color.verified_text);
 
         // 맨 앞이 마감이 남은 안내문이면 파란 카드로 꺼낸다
         NoticeItem hero = !items.isEmpty() && group(items.get(0)) == 0 ? items.remove(0) : null;

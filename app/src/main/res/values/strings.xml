@@ -18,6 +18,8 @@
     <string name="count_urgent">마감 임박</string>
     <string name="count_active">진행 중</string>
     <string name="count_passed">마감 지남</string>
+    <string name="count_done">다 했어요</string>
+    <string name="list_done">할 일을 다 했어요</string>
     <string name="list_others">다른 안내문</string>
     <string name="month">%d월</string>
     <string name="date_md">%1$d월 %2$d일</string>
@@ -71,6 +73,8 @@
     <string name="label_when_where">언제 · 어디서 · 얼마?</string>
     <string name="todos_title">할 일</string>
     <string name="todo_done_count">%1$d개 중 %2$d개 했어요</string>
+    <string name="todo_all_done">할 일을 모두 했어요.
+이 안내문은 마감 알림을 보내지 않을게요.</string>
     <string name="actions_title">바로 하기</string>
     <string name="summary_note">요약은 참고용이에요. 효력은 원문을 따르니 중요한 내용은 원문이나 기관에 꼭 확인하세요.</string>
     <string name="photo_title">찍은 사진</string>
