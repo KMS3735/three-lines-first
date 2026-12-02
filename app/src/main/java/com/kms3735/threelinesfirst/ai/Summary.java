@@ -2,6 +2,8 @@ package com.kms3735.threelinesfirst.ai;
 
 import com.google.gson.annotations.SerializedName;
 
+import java.time.LocalDate;
+import java.time.format.DateTimeParseException;
 import java.util.List;
 
 /** AI가 돌려준 세 줄 요약. 5단계에서 Room의 Notice·Todo로 옮겨 저장한다 */
@@ -24,7 +26,20 @@ public class Summary {
     boolean isValid() {
         return !isBlank(line1What) && !isBlank(line2Todo) && !isBlank(line3WhenWhere)
                 && warning != null && todos != null && amounts != null
-                && deadline != null && (deadline.isEmpty() || deadline.matches("\\d{4}-\\d{2}-\\d{2}"));
+                && deadline != null && (deadline.isEmpty() || isRealDate(deadline));
+    }
+
+    /**
+     * 실제로 있는 날짜인지. "2026-02-30"처럼 모양만 맞는 날짜를 저장하면
+     * 목록·알림·달력이 읽다가 앱이 꺼지므로 여기서 막는다 (ISO 형식은 엄격하게 검사한다)
+     */
+    private static boolean isRealDate(String s) {
+        try {
+            LocalDate.parse(s);
+            return true;
+        } catch (DateTimeParseException e) {
+            return false;
+        }
     }
 
     private static boolean isBlank(String s) {

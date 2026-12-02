@@ -51,6 +51,14 @@ public class SummaryClientTest {
     }
 
     @Test
+    public void 없는_날짜는_형식_오류() {
+        assertNull(SummaryClient.parse(response(GOOD.replace("2026-11-25", "2026-02-30"))));
+        assertNull(SummaryClient.parse(response(GOOD.replace("2026-11-25", "2026-13-01"))));
+        assertNull(SummaryClient.parse(response(GOOD.replace("2026-11-25", "2026-1-5"))));
+        assertNotNull(SummaryClient.parse(response(GOOD.replace("2026-11-25", "2028-02-29")))); // 윤년
+    }
+
+    @Test
     public void 마감일이_없으면_빈_문자열도_통과() {
         assertNotNull(SummaryClient.parse(response(GOOD.replace("2026-11-25", ""))));
     }
