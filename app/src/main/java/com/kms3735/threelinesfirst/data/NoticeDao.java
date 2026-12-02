@@ -22,6 +22,10 @@ public interface NoticeDao {
     @Query("SELECT * FROM notice WHERE id = :id")
     Notice get(long id);
 
+    /** 글이 똑같은 안내문. 같은 사진을 두 번 불러오면 새로 만들지 않고 이것을 연다. 없으면 null */
+    @Query("SELECT id FROM notice WHERE maskedText = :maskedText ORDER BY createdAt DESC LIMIT 1")
+    Long findSame(String maskedText);
+
     /** 다시 켠 뒤 마감일 알림을 다시 예약할 때 */
     @Query("SELECT * FROM notice WHERE deadline IS NOT NULL AND deadline != ''")
     List<Notice> getWithDeadline();

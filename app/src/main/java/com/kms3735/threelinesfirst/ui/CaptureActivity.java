@@ -11,7 +11,6 @@ import android.util.Log;
 import android.view.View;
 import android.widget.Button;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
 import androidx.activity.result.ActivityResultLauncher;
@@ -30,8 +29,10 @@ import androidx.core.view.WindowInsetsCompat;
 
 import com.google.common.util.concurrent.ListenableFuture;
 import com.kms3735.threelinesfirst.R;
+import com.kms3735.threelinesfirst.util.KeepWords;
 import com.kms3735.threelinesfirst.data.AppDatabase;
 import com.kms3735.threelinesfirst.data.Notice;
+import com.kms3735.threelinesfirst.data.NoticeDao;
 import com.kms3735.threelinesfirst.ocr.OcrHelper;
 import com.kms3735.threelinesfirst.privacy.PrivacyMasker;
 
@@ -71,7 +72,7 @@ public class CaptureActivity extends BaseActivity {
                 if (granted) {
                     startCamera();
                 } else {
-                    Toast.makeText(this, R.string.camera_permission_needed, Toast.LENGTH_LONG).show();
+                    KeepWords.toast(this, R.string.camera_permission_needed);
                     finish();
                 }
             });
@@ -82,7 +83,7 @@ public class CaptureActivity extends BaseActivity {
                 if (result.getResultCode() == RESULT_OK) {
                     start();
                 } else {
-                    Toast.makeText(this, R.string.consent_needed, Toast.LENGTH_LONG).show();
+                    KeepWords.toast(this, R.string.consent_needed);
                     finish();
                 }
             });
@@ -156,7 +157,7 @@ public class CaptureActivity extends BaseActivity {
                 provider.bindToLifecycle(this, CameraSelector.DEFAULT_BACK_CAMERA, previewUseCase, imageCapture);
             } catch (Exception e) {
                 Log.e(TAG, "카메라 시작 실패", e);
-                Toast.makeText(this, R.string.camera_error, Toast.LENGTH_LONG).show();
+                KeepWords.toast(this, R.string.camera_error);
                 finish();
             }
         }, ContextCompat.getMainExecutor(this));
@@ -175,7 +176,7 @@ public class CaptureActivity extends BaseActivity {
         String text = intent.getStringExtra(Intent.EXTRA_TEXT);
         fromCamera = false;
         if (text == null || text.trim().isEmpty()) {
-            Toast.makeText(this, R.string.share_empty, Toast.LENGTH_LONG).show();
+            KeepWords.toast(this, R.string.share_empty);
             finish();
             return;
         }
@@ -194,7 +195,7 @@ public class CaptureActivity extends BaseActivity {
                 if (copied) {
                     recognize();
                 } else {
-                    Toast.makeText(this, R.string.import_error, Toast.LENGTH_LONG).show();
+                    KeepWords.toast(this, R.string.import_error);
                     finish();
                 }
             });
@@ -249,7 +250,7 @@ public class CaptureActivity extends BaseActivity {
                     @Override
                     public void onError(@NonNull ImageCaptureException e) {
                         Log.e(TAG, "촬영 실패", e);
-                        Toast.makeText(CaptureActivity.this, R.string.capture_error, Toast.LENGTH_LONG).show();
+                        KeepWords.toast(CaptureActivity.this, R.string.capture_error);
                         resetShootButton();
                     }
                 });
@@ -302,9 +303,14 @@ public class CaptureActivity extends BaseActivity {
         notice.imagePath = photo == null ? null : photo.getPath(); // 공유받은 글은 사진이 없다
         notice.createdAt = System.currentTimeMillis();
         new Thread(() -> {
-            long id = AppDatabase.get(this).noticeDao().insert(notice);
+            // ponytail: 글이 한 글자라도 다르면 다른 안내문으로 본다. 다시 찍어 인식이 조금 달라진 경우까지 막으려면 비슷한 정도로 비교
+            NoticeDao dao = AppDatabase.get(this).noticeDao();
+            Long same = dao.findSame(maskedText);
+            long id = same != null ? same : dao.insert(notice);
             uiHandler.post(() -> {
-                saved = true;
+                // 이미 있는 안내문이면 새 사진은 저장하지 않는다 (saved가 false라 onDestroy에서 지운다)
+                saved = same == null;
+                if (same != null) KeepWords.toast(this, R.string.already_saved);
                 startActivity(new Intent(this, ResultActivity.class)
                         .putExtra(ResultActivity.EXTRA_NOTICE_ID, id));
                 finish();

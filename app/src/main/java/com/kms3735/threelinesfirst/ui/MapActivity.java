@@ -15,7 +15,6 @@ import android.os.Looper;
 import android.util.Log;
 import android.view.View;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
 import androidx.activity.result.ActivityResultLauncher;
@@ -84,7 +83,7 @@ public class MapActivity extends BaseActivity {
                 try {
                     startActivity(new Intent(Intent.ACTION_DIAL, Uri.parse("tel:" + phone)));
                 } catch (ActivityNotFoundException e) {
-                    Toast.makeText(this, R.string.no_app, Toast.LENGTH_LONG).show();
+                    KeepWords.toast(this, R.string.no_app);
                 }
             });
         }

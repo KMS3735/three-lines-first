@@ -1,5 +1,6 @@
 package com.kms3735.threelinesfirst.util;
 
+import android.content.Context;
 import android.os.Build;
 import android.text.SpannableStringBuilder;
 import android.text.Spanned;
@@ -7,6 +8,7 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.EditText;
 import android.widget.TextView;
+import android.widget.Toast;
 
 /**
  * 한국어를 낱말 단위로 줄바꿈해 "안내문이 / 에요."처럼 글자 중간에서 끊기지 않게 한다.
@@ -24,6 +26,14 @@ public final class KeepWords {
     public static String of(String s) {
         if (s == null || Build.VERSION.SDK_INT >= 33) return s;
         return join(s);
+    }
+
+    /**
+     * 토스트를 띄운다. 토스트는 앱 화면 밖의 창이라 watch가 닿지 않으므로 글을 미리 이어 붙인다.
+     * ponytail: Android 13 이상의 토스트는 시스템이 그려 줄바꿈을 앱에서 정할 수 없다. 꼭 필요하면 Snackbar로 바꾼다
+     */
+    public static void toast(Context context, int messageRes) {
+        Toast.makeText(context, of(context.getString(messageRes)), Toast.LENGTH_LONG).show();
     }
 
     /**

@@ -37,7 +37,6 @@ import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
 import androidx.activity.result.ActivityResultLauncher;
@@ -114,6 +113,8 @@ public class ResultActivity extends BaseActivity {
     private boolean resummarized;
     /** 지금 요청이 쉬운 말인지. 대조에 실패해 다시 요약할 때도 그대로 쓴다 */
     private boolean easy;
+    /** 지금 보이는 할 일. 다시 쓰기에 실패하면 이것으로 원래 요약을 다시 보여 준다 */
+    private List<Todo> todos = new ArrayList<>();
 
     private TextToSpeech tts;
     /** 한국어 음성이 준비됐는지. 처음 누를 때 엔진을 켠다 */
@@ -122,7 +123,7 @@ public class ResultActivity extends BaseActivity {
     /** 마감일 알림을 띄우려면 Android 13부터 권한이 필요하다. 거절해도 요약은 그대로 쓴다 */
     private final ActivityResultLauncher<String> notificationPermission =
             registerForActivityResult(new ActivityResultContracts.RequestPermission(), granted -> {
-                if (!granted) Toast.makeText(this, R.string.alarm_denied, Toast.LENGTH_LONG).show();
+                if (!granted) KeepWords.toast(this, R.string.alarm_denied);
             });
 
     private final SummaryClient.Callback callback = new SummaryClient.Callback() {
@@ -133,7 +134,7 @@ public class ResultActivity extends BaseActivity {
 
         @Override
         public void onFailure() {
-            if (!isDestroyed()) showStatus(R.string.summary_error, true);
+            if (!isDestroyed()) fail(R.string.summary_error, true);
         }
     };
 
@@ -247,17 +248,30 @@ public class ResultActivity extends BaseActivity {
 
     private void summarize(boolean easy, String note) {
         if (BuildConfig.GEMINI_API_KEY.isEmpty()) {
-            showStatus(R.string.summary_no_key, false);
+            fail(R.string.summary_no_key, false);
             return;
         }
         if (!useDailyQuota()) {
-            showStatus(R.string.summary_limit, false);
+            fail(R.string.summary_limit, false);
             return;
         }
         showStatus(note != null ? R.string.summarizing_easier : R.string.summarizing, false);
         resummarized = false;
         this.easy = easy;
         client.summarize(maskedText, LocalDate.now(), note, easy, callback);
+    }
+
+    /**
+     * 요약하지 못했을 때. 처음 요약이면 실패 안내와 다시 요약하기 버튼을,
+     * "이해가 안 돼요"로 다시 쓰다 실패했으면 저장된 원래 요약을 그대로 보여 주고 이유만 잠깐 알린다.
+     */
+    private void fail(int messageRes, boolean canRetry) {
+        if (notice.isSummarized()) {
+            KeepWords.toast(this, messageRes);
+            showSummary(todos);
+        } else {
+            showStatus(messageRes, canRetry);
+        }
     }
 
     /** 날짜·금액을 원문과 대조한다. 다르면 한 번만 다시 요약한다 (하루 횟수에는 세지 않음) */
@@ -270,13 +284,15 @@ public class ResultActivity extends BaseActivity {
             client.summarize(maskedText, LocalDate.now(), note, easy, callback);
             return;
         }
+        // "이해가 안 돼요"로 다시 쓴 요약이면 세 줄만 바꾸고, 할 일과 체크한 상태는 그대로 둔다
+        boolean rewriting = notice.isSummarized();
         notice.apply(summary, result);
-        List<Todo> todos = new ArrayList<>();
+        List<Todo> newTodos = new ArrayList<>();
         for (String content : summary.todos) {
             Todo t = new Todo();
             t.noticeId = notice.id;
             t.content = content;
-            todos.add(t);
+            newTodos.add(t);
         }
         // 사진 보관을 껐으면 요약한 뒤 원문 사진을 지운다. 원문과 다른 값이 있으면 비교할 수 있게 남긴다
         String photo = notice.imagePath;
@@ -284,7 +300,8 @@ public class ResultActivity extends BaseActivity {
         if (dropPhoto) notice.imagePath = null;
         // 저장해야 할 일의 id가 생기므로, 저장한 뒤 다시 읽어 보여 준다
         new Thread(() -> {
-            dao.saveSummary(notice, todos);
+            if (rewriting) dao.update(notice);
+            else dao.saveSummary(notice, newTodos);
             if (dropPhoto) new File(photo).delete();
             DeadlineAlarm.schedule(this, notice);
             List<Todo> saved = dao.getTodos(notice.id);
@@ -381,6 +398,7 @@ public class ResultActivity extends BaseActivity {
     }
 
     private void showSummary(List<Todo> todos) {
+        this.todos = todos;
         Notice n = notice;
         ready = true;
         showPage(page);
@@ -406,7 +424,7 @@ public class ResultActivity extends BaseActivity {
                 updateTodoCount(todos);
                 showAlarmInfo(todos);
                 if (!wasDone && Todo.allDone(todos)) {
-                    Toast.makeText(this, R.string.todo_all_done, Toast.LENGTH_LONG).show();
+                    KeepWords.toast(this, R.string.todo_all_done);
                 }
                 new Thread(() -> dao.updateTodo(todo)).start();
             });
@@ -488,7 +506,7 @@ public class ResultActivity extends BaseActivity {
                 ttsReady = status == TextToSpeech.SUCCESS
                         && tts.setLanguage(Locale.KOREAN) >= TextToSpeech.LANG_AVAILABLE;
                 if (ttsReady) speakSummary();
-                else Toast.makeText(this, R.string.tts_unavailable, Toast.LENGTH_LONG).show();
+                else KeepWords.toast(this, R.string.tts_unavailable);
             });
             tts.setSpeechRate(0.9f);
             tts.setOnUtteranceProgressListener(new UtteranceProgressListener() {
@@ -509,7 +527,7 @@ public class ResultActivity extends BaseActivity {
             return;
         }
         if (!ttsReady) {
-            Toast.makeText(this, R.string.tts_unavailable, Toast.LENGTH_LONG).show();
+            KeepWords.toast(this, R.string.tts_unavailable);
         } else if (tts.isSpeaking()) {
             tts.stop();
             resetSpeakButton();
@@ -568,7 +586,7 @@ public class ResultActivity extends BaseActivity {
         try {
             startActivity(intent);
         } catch (ActivityNotFoundException e) {
-            Toast.makeText(this, R.string.no_app, Toast.LENGTH_LONG).show();
+            KeepWords.toast(this, R.string.no_app);
         }
     }
 

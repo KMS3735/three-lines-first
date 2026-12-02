@@ -12,7 +12,6 @@ import android.text.style.RelativeSizeSpan;
 import android.text.style.StyleSpan;
 import android.view.View;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
 import androidx.activity.result.ActivityResultLauncher;
@@ -63,7 +62,7 @@ public class MainActivity extends BaseActivity {
     private final ActivityResultLauncher<Intent> consent =
             registerForActivityResult(new ActivityResultContracts.StartActivityForResult(), result -> {
                 if (result.getResultCode() != RESULT_OK) {
-                    Toast.makeText(this, R.string.consent_needed, Toast.LENGTH_LONG).show();
+                    KeepWords.toast(this, R.string.consent_needed);
                     finish();
                 }
             });
