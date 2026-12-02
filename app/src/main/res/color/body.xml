@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 고대비를 켜면 테마가 이 색을 본문 글자색(ink)으로 바꾼다 -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:color="?attr/bodyTextColor" />
+</selector>

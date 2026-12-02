@@ -167,7 +167,7 @@ String key = BuildConfig.GEMINI_API_KEY;
 | **③ 세 줄 요약** | `ResultActivity`<br>`activity_result.xml` | 세 쪽으로 나눠 위쪽 탭과 아래 버튼으로 넘김<br>1 요약: 대조 배지, 번호 붙은 세 줄 카드, 경고, 듣기<br>3 원문: 원문 사진(크게 보기), 가린 글, 지우기 |
 | **④ 행동 연결** | `ResultActivity` 2쪽<br>`item_todo.xml` · `item_tile.xml` | 할 일 체크박스<br>바로 하기 칸: 달력 · 문의 전화 · 가족에게 보내기 · 지도<br>마감일 알림 안내 |
 | **장소 지도** | `MapActivity`<br>`activity_map.xml` | `SupportMapFragment`<br>기관 마커, 내 위치<br>아래 판: 주소, 가기 전에 전화로 묻기 |
-| **설정** | `SettingsActivity`<br>`activity_settings.xml` | 큰 글씨·쉬운 말·원문 사진 보관 스위치, 알림 설정 열기 |
+| **설정** | `SettingsActivity`<br>`activity_settings.xml` | 큰 글씨·고대비·쉬운 말·원문 사진 보관 스위치, 알림 설정 열기 |
 
 **화면 이동 흐름**
 
@@ -184,6 +184,7 @@ Activity 사이에는 Room DB의 `notice_id`만 `Intent` extra로 넘기고, 화
 **접근성 기준을 레이아웃에 적용하는 방법**
 
 - `res/values/dimens.xml`에 본문 20sp를 정의하고, 큰 글씨 모드가 켜져 있으면 모든 화면의 부모 `BaseActivity`가 글자 배율(fontScale)을 1.4배로 키워 본문이 28sp가 됨. 휴대폰 설정의 글자 크기 위에 곱하므로 사용자가 고른 크기도 살아 있음
+- 고대비 모드가 켜져 있으면 `BaseActivity`가 `ThemeOverlay.HighContrast`를 덧씌움. 흐린 글자색(sub, body, tone_gray_text)은 테마 속성을 따르는 색(`res/color`)이라 모두 본문 글자색으로 바뀌고, 카드·버튼에는 2dp 진한 테두리가 생김
 - 모든 버튼 `android:minHeight="48dp"`, 아이콘과 글자를 함께 표시
 - 아이콘 버튼과 이미지에 `android:contentDescription` 지정
 - 한국어를 낱말 단위로 줄바꿈: Android 13 이상은 테마의 `lineBreakWordStyle=phrase`, 그 아래는 `KeepWords`가 낱말 안 글자 사이에 보이지 않는 WORD JOINER(U+2060)를 넣어 "안내문이 / 에요."처럼 끊기지 않게 함. 코드에서 나중에 넣은 글도 `BaseActivity`가 그리기 직전에 한꺼번에 적용
@@ -195,14 +196,14 @@ Activity 사이에는 Room DB의 `notice_id`만 `Intent` extra로 넘기고, 화
 ```
 app/src/main/java/com/kms3735/threelinesfirst/
 ├── ui/
-│   ├── BaseActivity.java        # 모든 화면의 부모: 큰 글씨, 낱말 단위 줄바꿈
+│   ├── BaseActivity.java        # 모든 화면의 부모: 큰 글씨, 고대비, 낱말 단위 줄바꿈
 │   ├── MainActivity.java        # 저장한 안내문 목록
 │   ├── NoticeAdapter.java       # 목록 RecyclerView 어댑터
 │   ├── ConsentActivity.java     # 첫 실행 개인정보 동의
 │   ├── CaptureActivity.java     # 촬영 안내, 촬영, 사진·공유로 받기, 인식 결과 확인
 │   ├── ResultActivity.java      # 세 줄 요약 세 쪽(요약 / 할 일·바로 하기 / 원문), 읽어주기·달력·전화·공유
 │   ├── MapActivity.java         # 장소 지도: 내 위치 + 기관 마커
-│   └── SettingsActivity.java    # 큰 글씨, 쉬운 말, 사진 보관, 알림 설정
+│   └── SettingsActivity.java    # 큰 글씨, 고대비, 쉬운 말, 사진 보관, 알림 설정
 ├── ocr/                         # OcrHelper (ML Kit 글자 인식), ReadingOrder (읽는 순서 정렬)
 ├── privacy/PrivacyMasker.java   # 개인정보 가림 (정규식)
 ├── ai/
@@ -355,6 +356,7 @@ Retrofit(`enqueue`)과 ML Kit(`Task` 콜백)은 라이브러리가 알아서 백
 | **`consent_agreed`** | 개인정보 동의 여부 |
 | **`easy_mode`** | 쉬운 말 모드 |
 | **`large_text`** | 큰 글씨 모드 |
+| **`high_contrast`** | 고대비 모드 |
 | **`keep_photo`** | 원문 사진 보관 여부 |
 | **`daily_request_count`**<br>**`daily_request_date`** | 하루 AI 요청 횟수 제한 |
 
@@ -372,7 +374,7 @@ Retrofit(`enqueue`)과 ML Kit(`Task` 콜백)은 라이브러리가 알아서 백
 | 4 | 필수 | `Verifier` + 단위 테스트<br>재요약과 경고 배지, 원문 나란히 보기 | 날짜를 틀린 요약에 경고 배지가 붙음 |
 | 5 | 필수 | Room 저장, 안내문 목록 화면 | 앱을 다시 켜도 목록과 체크 상태 유지 |
 | 6 | 추가 | 읽어주기, 달력 등록, 전화 걸기<br>가족에게 보내기, 마감일 알림<br>장소 지도 보기 (현재 위치 + 기관 마커) | 버튼마다 해당 앱이 열리고 알림 예약<br>안내문의 기관이 지도에 표시됨 |
-| 7 | 추가 | 쉬운 말·큰 글씨 모드, "이해가 안 돼요"<br>설정 화면 (큰 글씨·쉬운 말·사진 보관·알림) | 설정이 모든 문서에 적용됨 |
+| 7 | 추가 | 쉬운 말·큰 글씨 모드, "이해가 안 돼요"<br>설정 화면 (큰 글씨·고대비·쉬운 말·사진 보관·알림) | 설정이 모든 문서에 적용됨 |
 | 8 | 마무리 | 샘플로 정확도·접근성 점검<br>서명된 APK 빌드 | 실기기에서 전체 흐름이 동작함 |
 
 ## 10. 테스트와 빌드

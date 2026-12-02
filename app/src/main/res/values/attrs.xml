@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 고대비 설정이 바꾸는 값. 기본 테마와 HighContrast 덧씌우기 테마에서 정한다 -->
+    <attr name="subTextColor" format="color" />
+    <attr name="bodyTextColor" format="color" />
+    <attr name="toneGrayTextColor" format="color" />
+    <!-- 카드·버튼 테두리 두께. 평소 0, 고대비면 진한 테두리 -->
+    <attr name="outlineWidth" format="dimension" />
+</resources>
