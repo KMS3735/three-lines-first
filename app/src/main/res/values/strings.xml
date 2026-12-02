@@ -126,7 +126,7 @@
     <string name="settings_large">큰 글씨</string>
     <string name="settings_large_desc">모든 화면의 글씨를 더 크게 보여 줘요.</string>
     <string name="settings_contrast">고대비</string>
-    <string name="settings_contrast_desc">흐린 글자를 모두 진하게 바꾸고, 카드와 버튼에 진한 테두리를 둘러 더 또렷하게 보여 줘요.</string>
+    <string name="settings_contrast_desc">하얀 바탕에 검은 글자, 진한 파란색으로 바꾸고 카드와 버튼에 굵은 테두리를 둘러 또렷하게 보여 줘요.</string>
     <string name="settings_easy">쉬운 말</string>
     <string name="settings_easy_desc">어려운 말을 풀어서 더 쉽게 요약해요. 다음에 요약하는 안내문부터 적용돼요. 이미 요약한 안내문은 요약 화면에서 \'이해가 안 돼요\'를 눌러 주세요.</string>
     <string name="settings_photo">원문 사진 보관</string>

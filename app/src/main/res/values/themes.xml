@@ -14,20 +14,57 @@
         <item name="materialCardViewStyle">@style/Card</item>
         <!-- 그림자 있는 카드·버튼이 회색빛으로 물들지 않게 -->
         <item name="elevationOverlayEnabled">false</item>
-        <item name="subTextColor">@color/sub_normal</item>
-        <item name="bodyTextColor">@color/body_normal</item>
-        <item name="toneGrayTextColor">@color/tone_gray_text_normal</item>
+        <item name="c_accent">@color/accent_normal</item>
+        <item name="c_accent_text">@color/accent_text_normal</item>
+        <item name="c_on_accent">@color/on_accent_normal</item>
+        <item name="c_bg">@color/bg_normal</item>
+        <item name="c_surface">@color/surface_normal</item>
+        <item name="c_ink">@color/ink_normal</item>
+        <item name="c_body">@color/body_normal</item>
+        <item name="c_sub">@color/sub_normal</item>
+        <item name="c_hint">@color/hint_normal</item>
+        <item name="c_tone_blue_bg">@color/tone_blue_bg_normal</item>
+        <item name="c_tone_blue_text">@color/tone_blue_text_normal</item>
+        <item name="c_tone_gray_bg">@color/tone_gray_bg_normal</item>
+        <item name="c_tone_gray_text">@color/tone_gray_text_normal</item>
+        <item name="c_warning_bg">@color/warning_bg_normal</item>
+        <item name="c_warning_text">@color/warning_text_normal</item>
+        <item name="c_verified_bg">@color/verified_bg_normal</item>
+        <item name="c_verified_text">@color/verified_text_normal</item>
+        <item name="screenBg">@drawable/bg_screen</item>
+        <item name="heroBg">@drawable/bg_hero</item>
         <item name="outlineWidth">0dp</item>
+        <item name="cardShadow">2dp</item>
+        <item name="bodyFont">sans-serif</item>
     </style>
 
     <style name="Theme.ThreeLinesFirst" parent="Base.Theme.ThreeLinesFirst" />
 
-    <!-- 설정의 고대비: 흐린 글자를 모두 진하게, 카드와 버튼에 진한 테두리 (BaseActivity가 덧씌운다) -->
+    <!-- 설정의 고대비: 순백(다크는 순흑) 바탕, 순흑 글자, 진한 파랑, 그림자 대신 진한 테두리, 본문 한 단계 굵게.
+         BaseActivity가 덧씌운다 -->
     <style name="ThemeOverlay.HighContrast" parent="">
-        <item name="subTextColor">@color/ink</item>
-        <item name="bodyTextColor">@color/ink</item>
-        <item name="toneGrayTextColor">@color/ink</item>
+        <item name="c_accent">@color/accent_hc</item>
+        <item name="c_accent_text">@color/accent_text_hc</item>
+        <item name="c_on_accent">@color/on_accent_hc</item>
+        <item name="c_bg">@color/bg_hc</item>
+        <item name="c_surface">@color/surface_hc</item>
+        <item name="c_ink">@color/ink_hc</item>
+        <item name="c_body">@color/body_hc</item>
+        <item name="c_sub">@color/sub_hc</item>
+        <item name="c_hint">@color/hint_hc</item>
+        <item name="c_tone_blue_bg">@color/tone_blue_bg_hc</item>
+        <item name="c_tone_blue_text">@color/tone_blue_text_hc</item>
+        <item name="c_tone_gray_bg">@color/tone_gray_bg_hc</item>
+        <item name="c_tone_gray_text">@color/tone_gray_text_hc</item>
+        <item name="c_warning_bg">@color/warning_bg_hc</item>
+        <item name="c_warning_text">@color/warning_text_hc</item>
+        <item name="c_verified_bg">@color/verified_bg_hc</item>
+        <item name="c_verified_text">@color/verified_text_hc</item>
+        <item name="screenBg">@drawable/bg_screen_hc</item>
+        <item name="heroBg">@drawable/bg_hero_hc</item>
         <item name="outlineWidth">2dp</item>
+        <item name="cardShadow">0dp</item>
+        <item name="bodyFont">sans-serif-medium</item>
     </style>
 
     <!-- 둥근 알약 모양 기본 버튼 (Material3 버튼은 기본이 완전히 둥근 모양) -->
@@ -90,7 +127,7 @@
     <style name="Card" parent="Widget.Material3.CardView.Elevated">
         <item name="cardBackgroundColor">@color/surface</item>
         <item name="cardCornerRadius">22dp</item>
-        <item name="cardElevation">2dp</item>
+        <item name="cardElevation">?attr/cardShadow</item>
         <item name="strokeWidth">?attr/outlineWidth</item>
         <item name="strokeColor">@color/ink</item>
     </style>
@@ -107,6 +144,7 @@
     </style>
 
     <style name="Body">
+        <item name="android:fontFamily">?attr/bodyFont</item>
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">wrap_content</item>
         <item name="android:lineSpacingExtra">4dp</item>
@@ -135,6 +173,7 @@
     </style>
 
     <style name="SummaryLabel">
+        <item name="android:fontFamily">?attr/bodyFont</item>
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">wrap_content</item>
         <item name="android:textColor">@color/sub</item>
@@ -173,6 +212,7 @@
     </style>
 
     <style name="ConsentItemBody">
+        <item name="android:fontFamily">?attr/bodyFont</item>
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">wrap_content</item>
         <item name="android:layout_marginTop">6dp</item>

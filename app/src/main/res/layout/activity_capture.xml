@@ -70,7 +70,7 @@
         android:id="@+id/resultGroup"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:background="@drawable/bg_screen"
+        android:background="?attr/screenBg"
         android:orientation="vertical"
         android:padding="16dp"
         android:visibility="gone">

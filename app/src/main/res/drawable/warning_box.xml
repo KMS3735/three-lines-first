@@ -1,4 +1,7 @@
 <shape xmlns:android="http://schemas.android.com/apk/res/android">
     <solid android:color="@color/warning_bg" />
     <corners android:radius="16dp" />
+    <stroke
+        android:width="?attr/outlineWidth"
+        android:color="@color/warning_text" />
 </shape>

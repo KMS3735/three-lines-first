@@ -184,7 +184,7 @@ Activity 사이에는 Room DB의 `notice_id`만 `Intent` extra로 넘기고, 화
 **접근성 기준을 레이아웃에 적용하는 방법**
 
 - `res/values/dimens.xml`에 본문 20sp를 정의하고, 큰 글씨 모드가 켜져 있으면 모든 화면의 부모 `BaseActivity`가 글자 배율(fontScale)을 1.4배로 키워 본문이 28sp가 됨. 휴대폰 설정의 글자 크기 위에 곱하므로 사용자가 고른 크기도 살아 있음
-- 고대비 모드가 켜져 있으면 `BaseActivity`가 `ThemeOverlay.HighContrast`를 덧씌움. 흐린 글자색(sub, body, tone_gray_text)은 테마 속성을 따르는 색(`res/color`)이라 모두 본문 글자색으로 바뀌고, 카드·버튼에는 2dp 진한 테두리가 생김
+- 고대비 모드가 켜져 있으면 `BaseActivity`가 `ThemeOverlay.HighContrast`를 덧씌움. 앱의 모든 색(`res/color`)이 테마 속성을 따르므로 색 전체가 고대비 팔레트(`*_hc`)로 바뀜: 순백 바탕(다크는 순흑)에 순흑 글자, 더 진한 파랑, 글자와 바탕 대비 7:1 이상. 카드 그림자 대신 2dp 진한 테두리, 본문 글꼴 한 단계 굵게. 그라데이션 안에서는 테마 색을 읽지 못해 화면·맨 위 카드 바탕은 그림을 통째로 바꿈(`?attr/screenBg`, `?attr/heroBg`)
 - 모든 버튼 `android:minHeight="48dp"`, 아이콘과 글자를 함께 표시
 - 아이콘 버튼과 이미지에 `android:contentDescription` 지정
 - 한국어를 낱말 단위로 줄바꿈: Android 13 이상은 테마의 `lineBreakWordStyle=phrase`, 그 아래는 `KeepWords`가 낱말 안 글자 사이에 보이지 않는 WORD JOINER(U+2060)를 넣어 "안내문이 / 에요."처럼 끊기지 않게 함. 코드에서 나중에 넣은 글도 `BaseActivity`가 그리기 직전에 한꺼번에 적용

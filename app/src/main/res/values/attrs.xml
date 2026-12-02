@@ -1,9 +1,30 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- 고대비 설정이 바꾸는 값. 기본 테마와 HighContrast 덧씌우기 테마에서 정한다 -->
-    <attr name="subTextColor" format="color" />
-    <attr name="bodyTextColor" format="color" />
-    <attr name="toneGrayTextColor" format="color" />
-    <!-- 카드·버튼 테두리 두께. 평소 0, 고대비면 진한 테두리 -->
+    <!-- 앱의 모든 색. res/color의 같은 이름 색이 이 값을 따른다. 기본 테마와 고대비 덧씌우기 테마가 정한다 -->
+    <attr name="c_accent" format="color" />
+    <attr name="c_accent_text" format="color" />
+    <attr name="c_on_accent" format="color" />
+    <attr name="c_bg" format="color" />
+    <attr name="c_surface" format="color" />
+    <attr name="c_ink" format="color" />
+    <attr name="c_body" format="color" />
+    <attr name="c_sub" format="color" />
+    <attr name="c_hint" format="color" />
+    <attr name="c_tone_blue_bg" format="color" />
+    <attr name="c_tone_blue_text" format="color" />
+    <attr name="c_tone_gray_bg" format="color" />
+    <attr name="c_tone_gray_text" format="color" />
+    <attr name="c_warning_bg" format="color" />
+    <attr name="c_warning_text" format="color" />
+    <attr name="c_verified_bg" format="color" />
+    <attr name="c_verified_text" format="color" />
+    <!-- 카드·버튼·상자 테두리 두께. 평소 0, 고대비면 진한 테두리 -->
+    <!-- 화면 바탕과 맨 위 카드의 그라데이션. 그라데이션 안에서는 테마 색을 못 읽어 그림을 통째로 바꾼다 -->
+    <attr name="screenBg" format="reference" />
+    <attr name="heroBg" format="reference" />
     <attr name="outlineWidth" format="dimension" />
+    <!-- 카드 그림자. 고대비면 없애 경계를 테두리로만 또렷하게 -->
+    <attr name="cardShadow" format="dimension" />
+    <!-- 본문 글꼴 굵기. 고대비면 한 단계 굵게 -->
+    <attr name="bodyFont" format="string" />
 </resources>
