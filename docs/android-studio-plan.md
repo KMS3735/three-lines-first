@@ -381,11 +381,11 @@ Retrofit(`enqueue`)과 ML Kit(`Task` 콜백)은 라이브러리가 알아서 백
 
 | 종류 | 방법 |
 | --- | --- |
-| **단위 테스트** | `app/src/test/`에 `PrivacyMaskerTest`, `VerifierTest` 작성<br>클래스 옆 ▶ 버튼으로 실행 |
+| **단위 테스트** | `app/src/test/`의 `PrivacyMaskerTest`, `VerifierTest`, `SummaryClientTest`, `OcrHelperTest`, `ReadingOrderTest`, `KeepWordsTest`, `TodoTest`<br>클래스 옆 ▶ 버튼 또는 `./gradlew testDebugUnitTest` |
 | **실제 기기 테스트** | 휴대폰 **개발자 옵션 → USB 디버깅**을 켜고 USB 연결<br>상단 기기 목록에서 선택 후 Run |
 | **에뮬레이터** | 화면 배치와 설정 확인용<br>카메라 촬영과 글자 인식은 실제 기기 사용 |
 | **로그 확인** | **Logcat**에서 `SummaryClient`, `Verifier` 태그로 AI 응답과 대조 결과 확인 |
-| **APK 빌드** | **Build → Generate Signed App Bundle / APK → APK**<br>keystore 파일은 Git에 올리지 않음 (`*.jks`는 `.gitignore`에 포함) |
+| **APK 빌드** | **Build → Generate Signed App Bundle / APK → APK**<br>keystore 파일은 Git에 올리지 않음 (`*.jks`는 `.gitignore`에 포함)<br>기말 제출은 GitHub 저장소와 보고서라 서명 APK는 만들지 않음 |
 
 ### 점검 결과 (2026-11-28, 에뮬레이터 API 30)
 
@@ -398,5 +398,6 @@ Retrofit(`enqueue`)과 ML Kit(`Task` 콜백)은 라이브러리가 알아서 백
 | 자동차세 고지서 | 2026-12-31 맞음 | 130,000·39,000·169,000원 맞음 | 통과 | 이름·계좌 모두 가림 |
 | 과태료 사전통지서 | 2026-11-20 맞음 (위반일 10-12는 마감일로 고르지 않음) | 40,000·32,000원 맞음 | 통과 | 이름·계좌 모두 가림 |
 | 기초연금 신청안내 | 2026-11-28 맞음 (신청 시작일 11-01은 마감일로 고르지 않음) | 342,510원 맞음 | 통과 | 이름·계좌 모두 가림 |
+| 독감 예방접종 안내문 (2026-12-15 추가) | 2026-12-18 맞음 (접종 시작일 10-15는 마감일로 고르지 않음) | 무료, 금액 없음 | 통과 | 이름·주민번호·주소 모두 가림. 처음엔 표의 "대상자  박영수 (주민번호)" 꼴에서 이름이 남아, 항목 이름에 대상자·수신인을 더하고 이름 뒤 괄호도 허용하도록 `PrivacyMasker`를 고친 뒤 통과 |
 
 접근성은 Android lint의 접근성 검사(이미지 설명, 글자 크기 단위 등)에서 경고 0개입니다. 장식용 아이콘은 화면 낭독기가 건너뛰게 했고, 버튼은 높이 48dp 이상, 본문은 20sp 이상(큰 글씨 28sp)입니다.

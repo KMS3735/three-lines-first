@@ -94,6 +94,20 @@ public class PrivacyMaskerTest {
     }
 
     @Test
+    public void 독감_예방접종_안내문_표의_대상자_뒤_이름() {
+        String ocr = "2026-2027절기 어르신 인플루엔자\n무료 예방접종 안내\n"
+                + "대상자  박영수 (420807-1234567)\n"
+                + "주소  서울특별시 가나구 마바로 34\n"
+                + "접종 기간  2026. 10. 15. ~ 2026. 12. 18.\n"
+                + "접종 대상자 어르신\n"
+                + "문의: 가나구 보건소 예방의약팀 02-000-5678";
+        PrivacyMasker.Result r = PrivacyMasker.mask(ocr);
+        assertMasked(r.text, "박영수", "420807-1234567", "마바로");
+        assertKept(r.text, "대상자  [이름] ([주민번호])", "접종 대상자 어르신", "2026. 12. 18.", "02-000-5678");
+        assertEquals(3, r.count);
+    }
+
+    @Test
     public void 계좌번호_중간에_잘못_읽힌_글자가_끼어도_가린다() {
         // 실제 카드 명세서 인식에서 나온 형태 (숫자는 가짜)
         String m = PrivacyMasker.mask("-결제계좌 농협 12345야67\n포인트 및 마일리지").text;

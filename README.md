@@ -4,7 +4,7 @@
 
 종이 안내문을 촬영하거나, 문자·카카오톡·전자고지로 받은 온라인 안내문을 공유하면 AI가 **무슨 안내인지 · 해야 할 일 · 언제까지·얼마·어디서** 세 줄과 **"안 하면"** 경고 한 줄, 할 일 체크박스로 정리해 줍니다. 요약 속 날짜와 금액은 원문과 코드로 한 번 더 대조하고, 읽은 뒤에는 달력 등록 · 전화 · 가족에게 보내기까지 버튼 하나로 이어집니다.
 
-> 현재 개발 중인 프로젝트입니다. 아래 기능과 구조는 구현 목표를 기준으로 작성했습니다.
+> 2026년 2학기 기초모바일프로그래밍 기말 프로젝트입니다. 아래 기능은 모두 구현되어 있고, 에뮬레이터(API 30)와 실제 기기(Galaxy S24+, S25 Edge)에서 확인했습니다.
 > 프로젝트 계획서: [docs/project-plan.pdf](docs/project-plan.pdf)
 > Android Studio 개발 계획서: [docs/android-studio-plan.md](docs/android-studio-plan.md)
 > 프로젝트 관리 계획: [docs/github-workflow.md](docs/github-workflow.md)
@@ -60,10 +60,10 @@
 | **시작** | 개인정보 동의 | 외부 AI로 보내는 정보를 그림으로 안내하고 동의를 받음 |
 | **촬영** | 촬영 안내<br>글자 인식<br>개인정보 가림 | 가이드 틀로 찍고, 기기 안에서 글자를 읽은 뒤<br>주민번호·계좌·휴대전화·주소·이름을 가림 |
 | **온라인 안내문** | 사진·캡처 불러오기<br>공유로 받기 | 전자고지 화면 캡처나 사진을 불러와 같은 방식으로 읽음<br>문자·카카오톡에서 공유한 글은 글자 인식 없이 바로 요약 |
-| **요약** | 세 줄 카드<br>할 일 체크박스<br>원문 함께 보기<br>이해가 안 돼요 | 큰 글씨 카드 아래 원문 사진을 항상 표시<br>"이해가 안 돼요"를 누르면 더 쉬운 말로 다시 요약 |
+| **요약** | 세 줄 카드<br>할 일 체크박스<br>원문 함께 보기<br>이해가 안 돼요 | 세 쪽(요약 / 할 일·바로 하기 / 원문)으로 나눠 큰 글씨로 표시<br>"이해가 안 돼요"를 누르면 더 쉬운 말로 다시 요약(체크는 유지)<br>할 일을 다 체크하면 목록에서 "다 했어요"로 내려감 |
 | **행동** | 읽어주기<br>달력 등록<br>전화 걸기<br>가족에게 보내기<br>장소 보기 | 버튼 하나로 음성 안내, 마감일 등록,<br>기관 전화, 메신저 공유<br>가야 할 기관을 내 위치와 함께 지도에 표시 |
-| **알림** | 마감일 알림 | 마감일 3일 전과 당일에 알림 |
-| **설정** | 내 모드<br>원문 사진 보관 | 쉬운 말·큰 글씨를 한 번 저장하면 모든 문서에 적용<br>요약 후 원문 사진을 남길지 선택 |
+| **알림** | 마감일 알림 | 마감일 3일 전과 당일 아침 9시에 알림(할 일을 다 했으면 보내지 않음) |
+| **설정** | 큰 글씨 · 고대비 · 쉬운 말<br>원문 사진 보관 | 한 번 켜면 모든 화면에 적용<br>고대비는 순백 바탕·순흑 글자·진한 파랑으로 색 전체를 바꿈<br>요약 후 원문 사진을 남길지 선택 |
 
 ### 접근성 기준
 
@@ -71,7 +71,7 @@
 | --- | --- |
 | **글씨 크기** | 본문 20sp 이상, 큰 글씨 모드 28sp 이상 |
 | **버튼** | 터치 영역 48dp 이상, 아이콘과 글자를 함께 표시 |
-| **색 대비** | 배경과 글자 대비를 높게, 경고 줄은 색과 아이콘을 함께 사용 |
+| **색 대비** | 경고 줄은 색과 아이콘을 함께 사용. 고대비 모드는 글자와 바탕 대비 7:1 이상, 그림자 대신 굵은 테두리 |
 | **화면낭독기** | 모든 이미지·아이콘 버튼에 `contentDescription`을 달아 TalkBack 지원 |
 
 ## 동작 방식
@@ -94,12 +94,15 @@
   "warning": "기한이 지나면 연체료가 붙을 수 있어요.",
   "todos": ["관리비 납부하기"],
   "deadline": "2026-10-31",
-  "amounts": [152000]
+  "amounts": [152000],
+  "phone": "02-123-4567",
+  "place": ""
 }
 ```
 
 - 마감일을 `deadline`(`YYYY-MM-DD`)으로 따로 받아 자동 대조, 달력 등록, 마감일 알림에 그대로 씁니다.
-- 원문에 없는 내용은 쓰지 않고, 찾을 수 없는 항목은 `null`로 둡니다.
+- 원문에 없는 내용은 쓰지 않고, 찾을 수 없는 항목은 빈 값으로 둡니다. `phone`은 원문에 있는 번호일 때만 전화 버튼에 씁니다.
+- 모양만 맞는 날짜(2월 30일 등)나 빈 줄이 오면 형식 오류로 보고 한 번 다시 요청합니다.
 
 ## 기술 스택
 
@@ -125,24 +128,29 @@
 | **알림 · 행동** | AlarmManager · TextToSpeech · 암시적 인텐트 | 마감일 알림, 읽어주기, 달력·전화·공유 |
 | **위치 · 지도** | Fused Location Provider · Google Maps SDK · Geocoder | 내 위치와 가야 할 기관을 지도에 표시 |
 
-## 프로젝트 구조 (예정)
+## 프로젝트 구조
 
 ```
-app/src/main/java/.../threelinesfirst/
+app/src/main/java/com/kms3735/threelinesfirst/
 ├── ui/
-│   ├── BaseActivity.java        # 모든 화면의 부모: 큰 글씨, 낱말 단위 줄바꿈
-│   ├── MainActivity.java        # 저장한 안내문 목록
+│   ├── BaseActivity.java        # 모든 화면의 부모: 큰 글씨, 고대비 테마, 낱말 단위 줄바꿈
 │   ├── ConsentActivity.java     # 첫 실행 개인정보 동의
-│   ├── CaptureActivity.java     # 촬영 안내, 촬영, 사진·공유로 받기
-│   ├── ResultActivity.java      # 세 줄 요약 세 쪽(요약 / 할 일·바로 하기 / 원문)
-│   ├── MapActivity.java         # 장소 지도 (내 위치 + 기관 마커)
-│   └── SettingsActivity.java    # 큰 글씨, 쉬운 말, 사진 보관, 알림 설정
+│   ├── MainActivity.java        # 안내문 목록: 가장 급한 카드, 마감 개수, 다 했어요
+│   ├── NoticeAdapter.java       # 목록 항목(날짜 타일, 남은 날, 할 일 진행)
+│   ├── CaptureActivity.java     # 촬영, 사진·공유로 받기, 글자 인식, 가림 확인, 중복 검사
+│   ├── ResultActivity.java      # 세 쪽 요약(요약 / 할 일·바로 하기 / 원문), 이해가 안 돼요
+│   ├── MapActivity.java         # 장소 지도 (내 위치 + 기관 마커, 전화)
+│   └── SettingsActivity.java    # 큰 글씨, 고대비, 쉬운 말, 사진 보관, 알림 설정
 ├── ocr/                         # OcrHelper (ML Kit 글자 인식), ReadingOrder (읽는 순서 정렬)
 ├── privacy/PrivacyMasker.java   # 개인정보 가림
-├── ai/SummaryClient.java        # Gemini API 호출(Retrofit), JSON 변환
+├── ai/                          # GeminiApi (Retrofit), SummaryClient (요청·형식 검사·예비 모델), Summary
 ├── verify/Verifier.java         # 날짜·금액 대조, 마감일·전화번호 추출
-├── data/                        # Room: AppDatabase, Notice·Todo 엔티티, NoticeDao
-└── util/                        # DeadlineAlarm (마감일 알림 예약), KeepWords (낱말 단위 줄바꿈)
+├── data/                        # Room: AppDatabase, Notice·Todo 엔티티, NoticeItem, NoticeDao
+└── util/                        # DeadlineAlarm (마감일 알림 예약), KeepWords (낱말 단위 줄바꿈, 토스트)
+
+app/src/test/java/.../threelinesfirst/   # 단위 테스트: SummaryClient, Todo, OcrHelper, ReadingOrder, PrivacyMasker, KeepWords, Verifier
+app/src/test/resources/ocr/               # 샘플 안내문의 실제 글자 인식 결과
+docs/                                     # 계획서, 개발 계획서, 그림
 ```
 
 ### 데이터 저장
@@ -155,6 +163,8 @@ app/src/main/java/.../threelinesfirst/
 | | 대조 결과 | `checkedCount` · `mismatches` |
 | | 행동 연결 | `phone`(원문에 있는 번호만) · `place` |
 | **`todo`** | 할 일 체크박스 | `noticeId` · `content` · `done` |
+
+같은 글(`maskedText`)의 안내문을 다시 불러오면 새로 저장하지 않고 저장된 것을 엽니다. 저장된 날짜·금액은 `verify/Verifier`가 뽑아 둔 값이라 목록·알림·달력이 그대로 씁니다.
 
 Room으로 저장하고, DB 작업은 백그라운드 스레드에서 처리합니다. 원문 사진 보관을 끄면 `imagePath` 없이 요약 텍스트만 남습니다. 날짜·금액이 원문과 다른 안내문은 비교할 수 있게 사진을 남깁니다.
 
@@ -171,7 +181,8 @@ Room으로 저장하고, DB 작업은 백그라운드 스레드에서 처리합�
    GEMINI_API_KEY=발급받은_키
    ```
 3. 장소 지도를 쓰려면 [Google Cloud 콘솔](https://console.cloud.google.com/)에서 Maps SDK for Android를 켜고 키를 발급받아, 같은 파일에 `MAPS_API_KEY=발급받은_지도_키`로 추가합니다.
-4. 카메라 기능을 쓰려면 에뮬레이터 대신 실제 안드로이드 기기에서 실행하는 것을 권장합니다.
+4. 카메라 기능을 쓰려면 에뮬레이터 대신 실제 안드로이드 기기에서 실행하는 것을 권장합니다. 에뮬레이터에서는 "사진 불러오기"로 샘플 이미지를 넣어 전체 흐름을 볼 수 있습니다.
+5. 단위 테스트: `./gradlew testDebugUnitTest`
 
 ## 개인정보 보호
 
@@ -180,5 +191,5 @@ Room으로 저장하고, DB 작업은 백그라운드 스레드에서 처리합�
 - 원문 사진은 외부로 전송하지 않고, 기기에 보관할지도 사용자가 고릅니다.
 - 내 위치는 장소 지도를 볼 때 기기 안에서만 쓰고, AI로 보내거나 저장하지 않습니다.
 - 사진을 불러올 때는 사진 선택기를 써서, 사용자가 고른 사진 한 장에만 접근합니다. 공유로 받은 글도 똑같이 개인정보를 가린 뒤에만 AI로 보냅니다.
-- 기기 안 글자 인식으로 끝내 읽히지 않는 안내문은, 사용자가 다시 동의한 경우에만 사진을 AI로 보냅니다.
+- API 키는 `local.properties`에만 두어 저장소에 올라가지 않습니다. 앱에는 하루 30번 요청 제한이 있습니다. 실제 배포라면 키를 앱이 아닌 서버(Firebase AI Logic 등)에 두어야 합니다.
 - 요약은 이해를 돕기 위한 참고용이며, 효력은 항상 원문을 따릅니다.
