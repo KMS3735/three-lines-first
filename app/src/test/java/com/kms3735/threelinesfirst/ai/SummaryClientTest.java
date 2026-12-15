@@ -59,6 +59,14 @@ public class SummaryClientTest {
     }
 
     @Test
+    public void 띄어쓰기_없는_문장은_형식_오류() {
+        assertNull(SummaryClient.parse(response(GOOD.replace("아파트 관리비 고지서예요.", "어르신독감무료예방접종안내문이에요."))));
+        assertNull(SummaryClient.parse(response(GOOD.replace("기한이 지나면 연체료가 붙어요.", "접종기간이끝나면무료로접종받을수없어요."))));
+        assertNotNull(SummaryClient.parse(response(GOOD.replace("아파트 관리비 고지서예요.", "고지서예요.")))); // 짧은 문장
+        assertNotNull(SummaryClient.parse(response(GOOD.replace("기한이 지나면 연체료가 붙어요.", ""))));      // 경고 없음
+    }
+
+    @Test
     public void 마감일이_없으면_빈_문자열도_통과() {
         assertNotNull(SummaryClient.parse(response(GOOD.replace("2026-11-25", ""))));
     }

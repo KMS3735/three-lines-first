@@ -26,7 +26,18 @@ public class Summary {
     boolean isValid() {
         return !isBlank(line1What) && !isBlank(line2Todo) && !isBlank(line3WhenWhere)
                 && warning != null && todos != null && amounts != null
-                && deadline != null && (deadline.isEmpty() || isRealDate(deadline));
+                && deadline != null && (deadline.isEmpty() || isRealDate(deadline))
+                && isSpaced(line1What) && isSpaced(line2Todo) && isSpaced(line3WhenWhere) && isSpaced(warning);
+    }
+
+    /**
+     * 띄어쓰기가 있는 문장인지. 모델이 가끔 "어르신독감무료예방접종안내문이에요."처럼
+     * 붙여 쓴 문장을 주는데, 어르신이 읽기 어려우므로 형식 오류로 보고 다시 요청한다.
+     * 열 글자가 안 되는 짧은 문장("고지서예요.")은 띄어쓰기가 없어도 된다
+     */
+    private static boolean isSpaced(String s) {
+        String t = s.trim();
+        return t.length() < 10 || t.contains(" ");
     }
 
     /**

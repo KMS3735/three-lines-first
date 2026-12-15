@@ -33,7 +33,8 @@ public class SummaryClient {
     // 2026-11 기준. 샘플 5종에서 마감일을 모두 맞혔고 2~4초로 빠르다.
     // 이전 모델(gemini-2.5-flash)은 새 사용자에게 막혔으므로, 모델이 닫히면 이 이름만 바꾼다
     static final String MODEL = "gemini-3.5-flash-lite";
-    /** 첫 요청이 실패하면 다시 요청할 때 쓰는 모델. 한 모델이 붐벼도(503) 요약을 받을 수 있게 */
+    /** 첫 요청이 실패하면 다시 요청할 때 쓰는 모델. 한 모델이 붐벼도(503) 요약을 받을 수 있게.
+     *  예비 모델의 답도 형식이 틀리면(붙여 쓴 문장 등) 기본 모델로 한 번 더 요청한다 */
     static final String FALLBACK_MODEL = "gemini-3.5-flash";
 
     static final String PROMPT = "너는 어르신이 공공 안내문을 쉽게 이해하도록 돕는 도우미야. 안내문을 읽고 아래 칸을 채워.\n"
@@ -48,6 +49,7 @@ public class SummaryClient {
             + "- place: 받은 사람이 직접 가야 하는 곳이 있으면 지도에서 찾을 수 있는 기관 이름 (예: 종로구 보건소). 없거나 여러 곳 중 고르는 경우는 빈 문자열\n"
             + "규칙:\n"
             + "- 한 문장은 40자 안팎으로, 쉬운 말과 '~해요' 말투로 써. 문장 속 금액은 152,000원처럼 쉼표를 넣어.\n"
+            + "- 모든 문장은 낱말 사이를 띄어 써. 붙여 쓰면 안 돼.\n"
             + "- 안내문에 없는 내용은 지어내지 마. 날짜와 금액은 안내문에 적힌 값을 그대로 옮겨.\n"
             + "- [이름], [주소], [계좌번호] 같은 표시는 개인정보를 가린 것이니 추측하지 마.\n"
             + "- 글자 인식 과정에서 글자가 조금 틀렸을 수 있으니 문맥으로 읽어.";
@@ -90,11 +92,12 @@ public class SummaryClient {
      * easy: 더 쉬운 말로 (쉬운 말 모드, "이해가 안 돼요")
      */
     public void summarize(String maskedText, LocalDate today, String note, boolean easy, Callback callback) {
-        request(buildRequest(maskedText, today, note, easy), callback, 1);
+        request(buildRequest(maskedText, today, note, easy), callback, 2);
     }
 
     private void request(JsonObject body, Callback callback, int retriesLeft) {
-        String model = retriesLeft > 0 ? MODEL : FALLBACK_MODEL;
+        // 기본 모델 → 예비 모델 → 기본 모델 순서로 최대 세 번
+        String model = retriesLeft == 1 ? FALLBACK_MODEL : MODEL;
         api.generate(model, key, body).enqueue(new retrofit2.Callback<JsonObject>() {
             @Override
             public void onResponse(Call<JsonObject> call, Response<JsonObject> response) {
