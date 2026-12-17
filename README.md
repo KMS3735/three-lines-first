@@ -9,7 +9,10 @@
 > Android Studio 개발 계획서: [docs/android-studio-plan.md](docs/android-studio-plan.md)
 > 프로젝트 관리 계획: [docs/github-workflow.md](docs/github-workflow.md)
 
-![핵심 화면 목업](docs/images/screen-mockup.png)
+| 안내문 목록 | 세 줄 요약 | 할 일 · 바로 하기 | 지도에서 보기 |
+| :---: | :---: | :---: | :---: |
+| <img src="docs/images/screens/main.png" width="200" alt="마감이 급한 안내문이 맨 위에 나오는 목록 화면"> | <img src="docs/images/screens/summary.png" width="200" alt="세 줄과 경고로 정리한 요약 화면"> | <img src="docs/images/screens/todo.png" width="200" alt="할 일 체크박스와 달력, 전화, 공유, 지도 버튼"> | <img src="docs/images/screens/map.png" width="200" alt="기관 위치를 표시한 지도 화면"> |
+| 마감이 급한 순서로 | 할 일을 세 줄로 | 버튼 하나로 다음 행동 | 가야 할 곳과 전화 |
 
 ## 기획 배경
 
@@ -50,6 +53,20 @@
 | 3 | **언제까지 · 얼마 · 어디서** | 10월 31일까지 152,000원을 은행이나 인터넷뱅킹으로 내요. |
 | 경고 | **안 하면** | 기한이 지나면 연체료가 붙을 수 있어요. |
 | 할 일 | **체크박스** | □ 관리비 납부하기 |
+
+## 화면
+
+시험용으로 만든 가상 안내문으로 찍은 실제 앱 화면입니다.
+
+| 개인정보 동의 | 읽은 글 확인 | 원문 비교 |
+| :---: | :---: | :---: |
+| <img src="docs/images/screens/consent.png" width="240" alt="개인정보 동의 화면"> | <img src="docs/images/screens/masked-text.png" width="240" alt="개인정보를 가린 글을 보여 주는 화면"> | <img src="docs/images/screens/original.png" width="240" alt="원문 사진과 읽은 글 화면"> |
+| 처음 한 번, 무엇이 AI로 가는지<br>알리고 동의를 받음 | 이름, 주민번호, 주소를<br>가린 글만 AI로 보냄 | 찍은 사진과 읽은 글을<br>언제든 확인 |
+
+| 마감 알림 | 큰 글씨 | 고대비 |
+| :---: | :---: | :---: |
+| <img src="docs/images/screens/notification.png" width="240" alt="마감 알림 두 개가 뜬 알림창"> | <img src="docs/images/screens/large-text.png" width="240" alt="큰 글씨를 켠 요약 화면"> | <img src="docs/images/screens/high-contrast.png" width="240" alt="고대비를 켠 요약 화면"> |
+| 3일 전과 당일 아침 9시 | 모든 글씨를 1.4배로 | 색 전체를 바꾸고<br>굵은 테두리 적용 |
 
 ## 주요 기능
 
