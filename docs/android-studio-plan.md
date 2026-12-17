@@ -235,7 +235,7 @@ app/src/main/java/com/kms3735/threelinesfirst/
 | **3. 인식 결과 확인** | `CaptureActivity` | 글자가 너무 적으면(30자 미만) 다시 찍기 안내 | 메인 |
 | **4. 개인정보 가림** | `PrivacyMasker` | 주민번호 · 휴대전화(010) · 계좌 · 주소 · 이름을 `[주민번호]`, `[계좌번호]`처럼 종류를 밝혀 치환<br>숫자 사이 공백, 잘못 읽힌 글자가 끼어도 가리고, 기관 대표번호는 남김 | 메인 |
 | **5. AI 요약** | `SummaryClient` | Retrofit으로 Gemini `generateContent` 호출, JSON 응답 고정 | Retrofit `enqueue` |
-| **6. 형식 검사** | `SummaryClient` | 필수 필드가 없거나 비면 1회 재요청 | 콜백 |
+| **6. 형식 검사** | `SummaryClient` | 필수 필드가 없거나 비거나 띄어쓰기가 없으면 재요청 (최대 세 번) | 콜백 |
 | **7. 날짜·금액 대조** | `Verifier` | 정규화해 비교, 불일치 시 1회 재요약 후 경고 배지 | 콜백 |
 | **8. 저장과 표시** | `NoticeDao`<br>`ResultActivity` | Room에 저장 후 `Handler`로 화면 표시, 알림 예약 | 저장 백그라운드<br>표시 메인 |
 
@@ -251,7 +251,7 @@ public interface GeminiApi {
 ```
 
 - Base URL: `https://generativelanguage.googleapis.com/`
-- 모델: 빠른 `gemini-3.5-flash-lite`로 요청하고, 형식이 틀리거나 서버가 붐비면 `gemini-3.5-flash`로 한 번 더 요청합니다. 모델이 닫히면 `SummaryClient`의 모델 이름만 바꿉니다.
+- 모델: 빠른 `gemini-3.5-flash-lite`로 요청하고, 형식이 틀리거나 서버가 붐비면 `gemini-3.5-flash`로, 그래도 안 되면 다시 기본 모델로 요청합니다(최대 세 번). 모델이 닫히면 `SummaryClient`의 모델 이름만 바꿉니다.
 - 요청의 `generationConfig`에 `"responseMimeType": "application/json"`과 `responseSchema`를 넣어 아래 형식으로만 답하게 고정합니다.
 
 ```json
