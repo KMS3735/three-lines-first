@@ -167,7 +167,7 @@ app/src/main/java/com/kms3735/threelinesfirst/
 
 app/src/test/java/.../threelinesfirst/   # 단위 테스트: SummaryClient, Todo, OcrHelper, ReadingOrder, PrivacyMasker, KeepWords, Verifier
 app/src/test/resources/ocr/               # 샘플 안내문의 실제 글자 인식 결과
-docs/                                     # 계획서, 개발 계획서, 그림
+docs/                                     # 계획서, 개발 계획서, 그림, 견본 안내문
 ```
 
 ### 데이터 저장
@@ -197,9 +197,31 @@ Room으로 저장하고, DB 작업은 백그라운드 스레드에서 처리합�
    ```properties
    GEMINI_API_KEY=발급받은_키
    ```
-3. 장소 지도를 쓰려면 [Google Cloud 콘솔](https://console.cloud.google.com/)에서 Maps SDK for Android를 켜고 키를 발급받아, 같은 파일에 `MAPS_API_KEY=발급받은_지도_키`로 추가합니다.
-4. 카메라 기능을 쓰려면 에뮬레이터 대신 실제 안드로이드 기기에서 실행하는 것을 권장합니다. 에뮬레이터에서는 "사진 불러오기"로 샘플 이미지를 넣어 전체 흐름을 볼 수 있습니다.
+3. (선택) 장소 지도를 쓰려면 [Google Cloud 콘솔](https://console.cloud.google.com/)에서 Maps SDK for Android를 켜고 키를 발급받아, 같은 파일에 `MAPS_API_KEY=발급받은_지도_키`로 추가합니다.
+4. 카메라 기능을 쓰려면 에뮬레이터 대신 실제 안드로이드 기기에서 실행하는 것을 권장합니다. 에뮬레이터에서는 [docs/samples](docs/samples)의 견본 이미지를 에뮬레이터 화면으로 끌어다 놓고(Downloads 폴더에 저장됨), 앱의 "사진 불러오기"에서 고르면 전체 흐름을 볼 수 있습니다.
 5. 단위 테스트: `./gradlew testDebugUnitTest`
+
+**키가 없어도 빌드와 실행은 됩니다.** 다만 다음 기능이 빠집니다.
+
+| 없는 키 | 달라지는 점 |
+| --- | --- |
+| **Gemini 키** | 글자 인식과 개인정보 가림까지만 되고, 요약 화면에 키가 없다는 안내가 나옴 |
+| **지도 키** | "지도에서 보기" 버튼만 숨겨지고, 나머지 기능은 그대로 동작 |
+
+### 견본 안내문
+
+시험용으로 만든 가상 안내문입니다. 이름, 주민등록번호, 주소, 계좌번호는 모두 지어낸 정보입니다.
+
+| 견본 | 마감일 | 금액 |
+| --- | --- | --- |
+| [아파트 관리비 고지서](docs/samples/01-apartment-fee.png) | 2026-11-25 | 152,000원 |
+| [건강검진 안내문](docs/samples/02-health-checkup.jpg) (기울어진 사진) | 2026-12-31 | 무료 |
+| [자동차세 고지서](docs/samples/03-car-tax.png) | 2026-12-31 | 169,000원 |
+| [과태료 사전통지서](docs/samples/04-parking-fine.png) | 2026-11-20 | 40,000원 (기한 안에 내면 32,000원) |
+| [기초연금 신청안내](docs/samples/05-basic-pension.jpg) (기울어진 사진) | 2026-11-28 | 월 최대 342,510원 |
+| [독감 예방접종 안내문](docs/samples/06-flu-shot.png) | 2026-12-18 | 무료 |
+
+마감일이 지난 견본은 목록에 "마감이 지났어요"로 나오고 알림은 예약되지 않습니다.
 
 ## 개인정보 보호
 
